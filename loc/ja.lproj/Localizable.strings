@@ -746,6 +746,8 @@
 "Follow Repository…" = "リポジトリをフォロー…";
 "Group GitHub work by:" = "GitHub の作業をグループ化:";
 "Hide pull requests with no Markdown files — PullMark has nothing to show for them" = "Markdown ファイルのないプルリクエストを非表示にします。PullMark には表示するものがありません";
+"Hide organizations:" = "非表示にする組織:";
+"Pull requests and issues from these organizations stay out of the sidebar — separate names with commas. Repositories you follow still show." = "これらの組織のプルリクエストとIssueはサイドバーに表示されません — 名前はカンマで区切ります。フォロー中のリポジトリは引き続き表示されます。";
 "Involvement" = "関わり";
 "Issue" = "Issue";
 "Issues" = "Issue";

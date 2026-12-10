@@ -751,6 +751,8 @@
 "Follow Repository…" = "Repository folgen…";
 "Group GitHub work by:" = "GitHub-Arbeit gruppieren nach:";
 "Hide pull requests with no Markdown files — PullMark has nothing to show for them" = "Pull Requests ohne Markdown-Dateien ausblenden – PullMark hat für sie nichts anzuzeigen";
+"Hide organizations:" = "Organisationen ausblenden:";
+"Pull requests and issues from these organizations stay out of the sidebar — separate names with commas. Repositories you follow still show." = "Pull Requests und Issues dieser Organisationen erscheinen nicht in der Seitenleiste — Namen durch Kommas trennen. Repositorys, denen du folgst, werden weiterhin angezeigt.";
 "Involvement" = "Beteiligung";
 "Issue" = "Issue";
 "Issues" = "Issues";

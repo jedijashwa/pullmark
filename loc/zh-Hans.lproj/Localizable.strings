@@ -746,6 +746,8 @@
 "Follow Repository…" = "关注仓库…";
 "Group GitHub work by:" = "GitHub 工作分组方式：";
 "Hide pull requests with no Markdown files — PullMark has nothing to show for them" = "隐藏没有 Markdown 文件的拉取请求——PullMark 无法展示它们";
+"Hide organizations:" = "隐藏组织：";
+"Pull requests and issues from these organizations stay out of the sidebar — separate names with commas. Repositories you follow still show." = "这些组织的拉取请求和议题不会显示在侧边栏中 — 名称之间用逗号分隔。你关注的仓库仍会显示。";
 "Involvement" = "参与方式";
 "Issue" = "议题";
 "Issues" = "议题";

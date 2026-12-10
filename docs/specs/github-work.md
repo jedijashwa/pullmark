@@ -56,6 +56,19 @@ Queries per refresh, riding the existing inbox cadence:
 `archived:false`, sorted by updated, `per_page` 30. Plus one
 `repo:owner/name is:open` per followed repo.
 
+**Hidden organizations.** Settings › Reviewing › Hide organizations
+takes a comma-separated list of organization logins (`@org` and
+github.com URLs are accepted). Their items are dropped from every
+bucket client-side, case-insensitively by owner, as each page lands;
+the sidebar applies the same filter so an edit takes effect without
+waiting for the next refresh. The queries stay unchanged: `-org:`
+only matches organizations (not users), and a growing list of
+negations would run into the search API's query limits. If a
+bucket's first page is entirely hidden, refresh looks up to two
+more pages so the bucket and its Show more… row don't vanish.
+Followed repositories (§3) are never filtered — following is
+explicit.
+
 ## §3 Followed repositories
 
 - A **preference**, not session state: `pm.followedRepos` — list of
