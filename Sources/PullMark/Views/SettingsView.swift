@@ -37,6 +37,7 @@ struct GeneralSettingsTab: View {
     @AppStorage(DefaultsKeys.qlRendered, store: UserDefaults.pullmark) private var qlRendered = true
     @AppStorage(DefaultsKeys.inboxEnabled, store: UserDefaults.pullmark) private var inboxEnabled = true
     @AppStorage(DefaultsKeys.inboxMarkdownOnly, store: UserDefaults.pullmark) private var inboxMarkdownOnly = true
+    @AppStorage(DefaultsKeys.hiddenOrgs, store: UserDefaults.pullmark) private var hiddenOrgsRaw = ""
     @AppStorage(DefaultsKeys.prDiscussionEnabled, store: UserDefaults.pullmark) private var prDiscussionEnabled = true
     @AppStorage(DefaultsKeys.restoreSession, store: UserDefaults.pullmark) private var restoreSession = false
     @AppStorage(DefaultsKeys.githubGrouping, store: UserDefaults.pullmark) private var githubGroupingRaw = GitHubWork.Grouping.type.rawValue
@@ -140,6 +141,9 @@ struct GeneralSettingsTab: View {
                 .disabled(!inboxEnabled)
                 .padding(.leading, 20)
                 .help("Hide pull requests with no Markdown files — PullMark has nothing to show for them")
+            TextField("Hide organizations:", text: $hiddenOrgsRaw, prompt: Text(verbatim: "org-one, org-two"))
+                .disabled(!inboxEnabled)
+                .help("Pull requests and issues from these organizations stay out of the sidebar — separate names with commas. Repositories you follow still show.")
             Picker("Group GitHub work by:", selection: $githubGroupingRaw) {
                 Text("Type").tag(GitHubWork.Grouping.type.rawValue)
                 Text("Involvement").tag(GitHubWork.Grouping.involvement.rawValue)

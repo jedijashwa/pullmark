@@ -779,6 +779,12 @@ final class AppState: ObservableObject {
         UserDefaults.pullmark.object(forKey: DefaultsKeys.inboxEnabled) as? Bool ?? true
     }
 
+    /// Settings › Reviewing › Hide organizations — read per refresh so
+    /// an edit applies on the next search without extra plumbing.
+    var hiddenOrgs: Set<String> {
+        GitHubWork.HiddenOrgs.parse(UserDefaults.pullmark.string(forKey: DefaultsKeys.hiddenOrgs) ?? "")
+    }
+
     /// Settings › Reviewing › Group GitHub work by (spec §6).
     var workGrouping: GitHubWork.Grouping {
         GitHubWork.Grouping(rawValue: UserDefaults.pullmark.string(forKey: DefaultsKeys.githubGrouping) ?? "")
@@ -812,14 +818,28 @@ final class AppState: ObservableObject {
     func refreshWork() async {
         var snapshot = GitHubWork.Snapshot()
         var landed = false
+        let hidden = hiddenOrgs
         for bucket in GitHubWork.Bucket.allCases {
-            guard let page = try? await client.searchWork(GitHubWork.bucketQuery(bucket, kind: nil)) else { continue }
+            let query = GitHubWork.bucketQuery(bucket, kind: nil)
+            guard var page = try? await client.searchWork(query) else { continue }
             landed = true
-            GitHubWork.merge(page.items, into: &snapshot, bucket: bucket, repoID: nil,
-                             page: 1, hasMore: page.hasMore)
+            var number = 1
+            var visible = GitHubWork.HiddenOrgs.filter(page.items, hiding: hidden)
+            // A first page made entirely of hidden organizations would
+            // hide the bucket and its Show more… row; look a little
+            // further, capped — the search API allows 30 calls a minute.
+            while visible.isEmpty, page.hasMore, number < 3,
+                  let next = try? await client.searchWork(query, page: number + 1) {
+                number += 1
+                page = next
+                visible = GitHubWork.HiddenOrgs.filter(page.items, hiding: hidden)
+            }
+            GitHubWork.merge(visible, into: &snapshot, bucket: bucket, repoID: nil,
+                             page: number, hasMore: page.hasMore)
         }
         if let reviewed = try? await client.searchWork(GitHubWork.reviewedQuery) {
-            GitHubWork.append(reviewed.items, into: &snapshot, bucket: .participating)
+            GitHubWork.append(GitHubWork.HiddenOrgs.filter(reviewed.items, hiding: hidden),
+                              into: &snapshot, bucket: .participating)
         }
         for repo in followedRepos {
             guard let page = try? await client.searchWork(GitHubWork.repoQuery(repo)) else { continue }
@@ -868,7 +888,9 @@ final class AppState: ObservableObject {
             defer { self?.workLoadingGroups.remove(key) }
             guard let self, let page = try? await self.client.searchWork(query, page: next) else { return }
             var snapshot = self.work
-            GitHubWork.merge(page.items, into: &snapshot, bucket: bucket, repoID: repoID,
+            // Followed repositories are explicit and never filtered.
+            let items = bucket == nil ? page.items : GitHubWork.HiddenOrgs.filter(page.items, hiding: self.hiddenOrgs)
+            GitHubWork.merge(items, into: &snapshot, bucket: bucket, repoID: repoID,
                              page: next, hasMore: page.hasMore)
             GitHubWork.settle(&snapshot)
             self.work = snapshot

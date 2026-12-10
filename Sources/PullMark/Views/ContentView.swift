@@ -232,6 +232,7 @@ struct SidebarView: View {
 
     @AppStorage(DefaultsKeys.zoom, store: UserDefaults.pullmark) private var zoom = 1.0
     @AppStorage(DefaultsKeys.inboxEnabled, store: UserDefaults.pullmark) private var inboxEnabled = true
+    @AppStorage(DefaultsKeys.hiddenOrgs, store: UserDefaults.pullmark) private var hiddenOrgsRaw = ""
     @AppStorage(DefaultsKeys.inboxMarkdownOnly, store: UserDefaults.pullmark) private var inboxMarkdownOnly = true
     // Per-window like the rest of the sidebar (@AppStorage would live-sync
     // a collapse in one window into every other window).
@@ -472,9 +473,12 @@ struct SidebarView: View {
     }
 
     /// A bucket's visible rows: pull requests honor the Markdown-only
-    /// filter (issues have no files to filter by).
+    /// filter (issues have no files to filter by). Hidden organizations
+    /// are dropped at refresh too; filtering here as well makes a
+    /// Settings edit apply at once instead of on the next search.
     private func bucketItems(_ bucket: GitHubWork.Bucket, kind: GitHubWork.Kind?) -> [GitHubWork.Item] {
-        let items = kind.map { state.work.items(in: bucket, kind: $0) } ?? state.work.items(in: bucket)
+        let all = kind.map { state.work.items(in: bucket, kind: $0) } ?? state.work.items(in: bucket)
+        let items = GitHubWork.HiddenOrgs.filter(all, hiding: GitHubWork.HiddenOrgs.parse(hiddenOrgsRaw))
         guard inboxMarkdownOnly else { return items }
         return items.filter { $0.kind == .issue || (state.inboxMDCount($0) ?? 1) > 0 }
     }
@@ -505,7 +509,7 @@ struct SidebarView: View {
     /// Whether the type layout has an Issues section to show at all.
     private var hasIssueWork: Bool {
         guard inboxEnabled else { return false }
-        return GitHubWork.Bucket.buckets(for: .issue).contains { !state.work.items(in: $0, kind: .issue).isEmpty }
+        return GitHubWork.Bucket.buckets(for: .issue).contains { !bucketItems($0, kind: .issue).isEmpty }
             || state.followedRepos.contains { !state.work.items(inRepo: $0.id, kind: .issue).isEmpty }
     }
 

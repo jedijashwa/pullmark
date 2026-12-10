@@ -132,6 +132,9 @@ enum DefaultsKeys {
     /// github-work §3–§4) — preferences, always restored.
     static let followedRepos = "pm.followedRepos"
     static let workUnreadOverrides = "pm.workUnreadOverrides"
+    /// Comma- or space-separated organization logins whose work stays
+    /// out of the involvement buckets (spec: github-work §2).
+    static let hiddenOrgs = "pm.work.hiddenOrgs"
     /// "type" | "involvement" — how GitHub work groups in the sidebar
     /// (spec: github-work §6).
     static let githubGrouping = "pm.githubGrouping"

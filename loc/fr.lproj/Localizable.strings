@@ -743,6 +743,8 @@
 "Follow Repository…" = "Suivre le dépôt…";
 "Group GitHub work by:" = "Grouper le travail GitHub par :";
 "Hide pull requests with no Markdown files — PullMark has nothing to show for them" = "Masquer les pull requests sans fichiers Markdown — PullMark n'a rien à en montrer";
+"Hide organizations:" = "Masquer les organisations :";
+"Pull requests and issues from these organizations stay out of the sidebar — separate names with commas. Repositories you follow still show." = "Les pull requests et issues de ces organisations n'apparaissent pas dans la barre latérale — séparez les noms par des virgules. Les dépôts que vous suivez restent affichés.";
 "Involvement" = "Implication";
 "Issue" = "Issue";
 "Issues" = "Issues";

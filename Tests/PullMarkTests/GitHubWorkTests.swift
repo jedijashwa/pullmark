@@ -34,6 +34,41 @@ struct GitHubWorkTests {
         #expect(GitHubWork.Bucket.buckets(for: .issue) == [.created, .assigned, .participating])
     }
 
+    // MARK: - Hidden organizations
+
+    private func owned(_ n: Int, by owner: String) -> GitHubWork.Item {
+        GitHubWork.Item(kind: .pr, ref: PullRequestRef(owner: owner, repo: "docs", number: n),
+                        title: "Item \(n)", author: "someone", draft: false,
+                        updatedAt: "2026-08-28T10:00:00Z")
+    }
+
+    @Test func hiddenOrgsParseNamesHandlesAndURLs() {
+        #expect(GitHubWork.HiddenOrgs.parse("") == [])
+        #expect(GitHubWork.HiddenOrgs.parse("Acme, globex") == ["acme", "globex"])
+        #expect(GitHubWork.HiddenOrgs.parse(" @Acme ,, initech\n") == ["acme", "initech"])
+        #expect(GitHubWork.HiddenOrgs.parse("https://github.com/Acme/docs, github.com/globex")
+                == ["acme", "globex"])
+        #expect(GitHubWork.HiddenOrgs.parse("acme acme ACME") == ["acme"])
+    }
+
+    @Test func hiddenOrgsDropMatchingOwnersCaseInsensitively() {
+        let items = [owned(1, by: "Acme"), owned(2, by: "globex"), owned(3, by: "acme-labs")]
+        let visible = GitHubWork.HiddenOrgs.filter(items, hiding: ["acme"])
+        #expect(visible.map(\.ref.number) == [2, 3])
+        #expect(GitHubWork.HiddenOrgs.filter(items, hiding: []) == items)
+    }
+
+    @Test func hiddenOrgsFilteredPageKeepsPaging() {
+        var snapshot = GitHubWork.Snapshot()
+        let page = GitHubWork.HiddenOrgs.filter([owned(1, by: "acme"), owned(2, by: "globex")],
+                                                 hiding: ["acme"])
+        GitHubWork.merge(page, into: &snapshot, bucket: .reviewRequests, repoID: nil,
+                         page: 1, hasMore: true)
+        #expect(snapshot.items(in: .reviewRequests).map(\.ref.owner) == ["globex"])
+        #expect(snapshot.items["acme/docs#1"] == nil)
+        #expect(snapshot.moreAvailable.contains(GitHubWork.Snapshot.bucketKey(.reviewRequests)))
+    }
+
     // MARK: - Followed repositories
 
     @Test func followedRepoParsesNamesAndURLs() {

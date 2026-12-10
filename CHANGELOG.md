@@ -8,6 +8,14 @@ Versions are dated from 2026.9.3 on: year, month, and which release of that
 month it is (0.45.0 and 0.45.1 were September 2026's first two). Earlier
 releases used 0.x version numbers.
 
+## Unreleased
+
+- Settings → General → Reviewing has a new **Hide organizations**
+  field. Pull requests and issues from the organizations you list
+  (separated by commas) stay out of the sidebar's Review Requests,
+  Created, Assigned and Participating groups. Repositories you follow
+  still show everything.
+
 ## 2026.9.5 - 2026-09-23
 
 - More of PullMark follows the app language. Error messages (an

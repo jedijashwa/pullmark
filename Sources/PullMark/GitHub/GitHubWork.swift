@@ -109,6 +109,32 @@ enum GitHubWork {
         }
     }
 
+    /// Organizations whose pull requests and issues stay out of the
+    /// involvement buckets (Settings › Reviewing › Hide organizations).
+    /// Matched case-insensitively against the item's owner; followed
+    /// repositories are never filtered — following one is explicit.
+    enum HiddenOrgs {
+        /// "acme, @Globex  initech" or github.com URLs → lowercased logins.
+        static func parse(_ raw: String) -> Set<String> {
+            let separators = CharacterSet(charactersIn: ",;").union(.whitespacesAndNewlines)
+            var logins = Set<String>()
+            for token in raw.components(separatedBy: separators) {
+                var t = token
+                for prefix in ["https://", "http://", "www.", "github.com/", "@"] where t.lowercased().hasPrefix(prefix) {
+                    t.removeFirst(prefix.count)
+                }
+                let login = t.split(separator: "/").first.map(String.init) ?? ""
+                if !login.isEmpty { logins.insert(login.lowercased()) }
+            }
+            return logins
+        }
+
+        static func filter(_ items: [Item], hiding hidden: Set<String>) -> [Item] {
+            guard !hidden.isEmpty else { return items }
+            return items.filter { !hidden.contains($0.ref.owner.lowercased()) }
+        }
+    }
+
     /// What earns a dot inside a followed repository's group (spec §3).
     /// `silent` rather than `none`: an enum case named `none` reads as
     /// `Optional.none` wherever the rule is optional.
